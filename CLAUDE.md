@@ -22,11 +22,14 @@ Rules shared by all Interlecto projects (branches, deployment, visual identity, 
 
 ## Layout
 
-- `src/KeyAssign.App/` — WPF app. Placeholder window only.
+- `src/KeyAssign.App/` — WPF app. One read-only window: reads the layout in use and
+  draws it on an ANSI or ISO keyboard (M3). It changes nothing on the machine.
 - `src/KeyAssign.Core/` — logic without UI. `Keys/ScancodeMap.cs` encodes and
   decodes the `Scancode Map` registry value; it doesn't touch the registry.
   `Layouts/` is the layout model and its text format (`Layouts/Format/`, spec in
-  `docs/FORMAT.md`).
+  `docs/FORMAT.md`). `Layouts/Reading/` probes a loaded layout through
+  `Keyboard/IKeyboardApi` (real: `Win32KeyboardApi`, tests: a fake); `Keyboard/` also
+  has the ANSI and ISO outlines. Tests never use the real API (R7.4).
 - `tests/KeyAssign.Core.Tests/` — tests for Core.
 - `spikes/` — throwaway proofs of concept (not in the solution), written up in
   `docs/spikes/`. S2 reads layouts by probing and only reads; spikes that install

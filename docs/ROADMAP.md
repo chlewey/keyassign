@@ -50,14 +50,23 @@ layout by probing. S1 demonstrated DLL generation. Its installation check
 belongs to [S3](spikes/S3.md), whose fixtures and test procedure are ready
 for a throwaway VM. The remaining findings may change M4–M7.
 
-### M3. Read and view
+### M3. Read and view (in progress)
 
 R1.1 (read-only), R2.1, R2.4, R2.5, R4.1.
 
 - Load the layout in use by probing it with `ToUnicodeEx`, as S2 showed
   (`docs/spikes/S2.md`), behind an interface with a fake for tests.
 - Draw it on an ANSI or ISO keyboard, showing every level.
-- Read the keys S2 left out: keypad and other extended keys, and Ctrl levels.
+- Not in the MVP, by the owner's decision: the keypad and other extended keys, and
+  the Ctrl levels (what a key types with Ctrl held). S2 does not read them, the model
+  has no place for them, and the editor leaves them as they are.
+
+Done so far: `IKeyboardApi` with a Windows implementation and a fake; `LayoutProber`
+in Core (tests against the fake, including Caps Lock per key, dead key tables,
+ligatures and a reported chain); the ANSI and ISO outlines (`PhysicalLayouts`); and a
+read-only window that reads the layout in use and draws all four levels, with a
+suggested shape and the keys a shape has no place for listed. Pending: the display name,
+the IME case, and D5.
 - Show the display name Windows shows, not the registry's `Layout Text`, and decide
   what to do with layouts that use an IME.
 
