@@ -1,15 +1,30 @@
 <Window x:Class="KeyAssign.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Key Assign" Height="450" Width="800"
-        WindowStartupLocation="CenterScreen">
-    <Grid Margin="24">
-        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-            <TextBlock Text="Key Assign" FontSize="28" FontWeight="Bold" HorizontalAlignment="Center" />
-            <TextBlock Text="Keyboard settings and key assignments for Windows 11."
-                       Margin="0,8,0,0" HorizontalAlignment="Center" />
-            <TextBlock Text="Skeleton: nothing is changed on this machine yet."
-                       Margin="0,4,0,0" Foreground="Gray" HorizontalAlignment="Center" />
+        xmlns:local="clr-namespace:KeyAssign.App"
+        Title="Key Assign" Height="520" Width="920" MinWidth="700"
+        WindowStartupLocation="CenterScreen"
+        Loaded="OnLoaded">
+    <DockPanel Margin="20">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,14">
+            <Button x:Name="ReadButton" Content="Read the layout in use" Padding="14,6" Click="OnReadClicked" />
+            <TextBlock Text="Keyboard shape:" VerticalAlignment="Center" Margin="22,0,8,0" />
+            <RadioButton x:Name="AnsiButton" Content="ANSI" GroupName="shape" VerticalAlignment="Center"
+                         Checked="OnShapeChecked" Margin="0,0,12,0" />
+            <RadioButton x:Name="IsoButton" Content="ISO" GroupName="shape" VerticalAlignment="Center"
+                         Checked="OnShapeChecked" />
+            <TextBlock x:Name="SuggestionText" Foreground="Gray" VerticalAlignment="Center" Margin="12,0,0,0" />
         </StackPanel>
-    </Grid>
+
+        <StackPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+            <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
+            <TextBlock x:Name="WarningText" TextWrapping="Wrap" Foreground="#B52D33" Margin="0,6,0,0" />
+            <TextBlock Text="Read-only: this window shows the layout and changes nothing on this machine."
+                       Foreground="Gray" Margin="0,6,0,0" />
+        </StackPanel>
+
+        <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left" VerticalAlignment="Top">
+            <local:KeyboardView x:Name="Keyboard" />
+        </Viewbox>
+    </DockPanel>
 </Window>
