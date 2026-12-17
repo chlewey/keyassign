@@ -79,17 +79,25 @@ public partial class MainWindow : Window
         WarningText.Text = (_probeWarning.Length > 0 && unplaced.Length > 0 ? _probeWarning + " " : _probeWarning) + unplaced;
     }
 
-    // The handle's low word is the language; the high word tells layouts of one language apart.
-    private static string NameOf(nint handle)
+    // The name Windows shows, from the registry; the language alone if the handle matches no installed layout.
+    private string NameOf(nint handle)
     {
-        var language = (int)(handle & 0xFFFF);
+        var culture = "";
         try
         {
-            return CultureInfo.GetCultureInfo(language).DisplayName + " (layout in use)";
+            culture = CultureInfo.GetCultureInfo(LayoutHandle.LanguageId(handle)).DisplayName;
         }
         catch (CultureNotFoundException)
         {
-            return $"Layout in use (0x{handle:X8})";
         }
+
+        var name = new RegistryLayoutCatalog().NameOf(handle);
+        return (name, culture) switch
+        {
+            ({ Length: > 0 }, { Length: > 0 }) => $"{name} ({culture})",
+            ({ Length: > 0 }, _) => name,
+            (_, { Length: > 0 }) => culture,
+            _ => $"Layout 0x{handle:X8}",
+        };
     }
 }

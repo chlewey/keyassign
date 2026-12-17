@@ -50,7 +50,7 @@ layout by probing. S1 demonstrated DLL generation. Its installation check
 belongs to [S3](spikes/S3.md), whose fixtures and test procedure are ready
 for a throwaway VM. The remaining findings may change M4–M7.
 
-### M3. Read and view (in progress)
+### M3. Read and view (done)
 
 R1.1 (read-only), R2.1, R2.4, R2.5, R4.1.
 
@@ -65,10 +65,15 @@ Done so far: `IKeyboardApi` with a Windows implementation and a fake; `LayoutPro
 in Core (tests against the fake, including Caps Lock per key, dead key tables,
 ligatures and a reported chain); the ANSI and ISO outlines (`PhysicalLayouts`); and a
 read-only window that reads the layout in use and draws all four levels, with a
-suggested shape and the keys a shape has no place for listed. Pending: the display name,
-the IME case, and D5.
-- Show the display name Windows shows, not the registry's `Layout Text`, and decide
-  what to do with layouts that use an IME.
+suggested shape and the keys a shape has no place for listed.
+- The name is the one Windows shows: the handle is matched to its registry entry
+  (`LayoutHandle`, `RegistryLayoutCatalog`) and its `Layout Display Name` resource is
+  loaded, with `Layout Text` as the fallback.
+- A layout that uses an IME (device id `0xE0xx`) is read as its base layout and the
+  window warns that the input method's behaviour is not shown.
+- D5 is still open: keys where Caps Lock gives a third value are read as the nearest
+  behaviour and listed in the warning. The decision is needed before M4 edits such a
+  layout and before M5 writes it.
 
 ### M4. Graphical editor
 

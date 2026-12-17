@@ -28,7 +28,8 @@ Rules shared by all Interlecto projects (branches, deployment, visual identity, 
   decodes the `Scancode Map` registry value; it doesn't touch the registry.
   `Layouts/` is the layout model and its text format (`Layouts/Format/`, spec in
   `docs/FORMAT.md`). `Layouts/Reading/` probes a loaded layout through
-  `Keyboard/IKeyboardApi` (real: `Win32KeyboardApi`, tests: a fake); `Keyboard/` also
+  `Keyboard/IKeyboardApi` (real: `Win32KeyboardApi`, tests: a fake); `Keyboard/LayoutHandle` and
+  `RegistryLayoutCatalog` give the name Windows shows; `Keyboard/` also
   has the ANSI and ISO outlines. Tests never use the real API (R7.4).
 - `tests/KeyAssign.Core.Tests/` — tests for Core.
 - `spikes/` — throwaway proofs of concept (not in the solution), written up in
