@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:KeyAssign.App"
-        Title="Key Assign" Height="520" Width="920" MinWidth="700"
+        Title="Key Assign" Height="700" Width="920" MinWidth="700"
         WindowStartupLocation="CenterScreen"
         Loaded="OnLoaded">
     <DockPanel Margin="20">
@@ -13,18 +13,33 @@
                          Checked="OnShapeChecked" Margin="0,0,12,0" />
             <RadioButton x:Name="IsoButton" Content="ISO" GroupName="shape" VerticalAlignment="Center"
                          Checked="OnShapeChecked" />
-            <TextBlock x:Name="SuggestionText" Foreground="Gray" VerticalAlignment="Center" Margin="12,0,0,0" />
+            <TextBlock x:Name="SuggestionText" Foreground="Gray" VerticalAlignment="Center" Margin="12,0,22,0" />
+            <Button x:Name="UndoButton" Content="Undo" Padding="12,6" Margin="0,0,6,0" IsEnabled="False" Click="OnUndoClicked" />
+            <Button x:Name="RedoButton" Content="Redo" Padding="12,6" IsEnabled="False" Click="OnRedoClicked" />
         </StackPanel>
 
         <StackPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+            <TextBlock Text="Typing test" FontWeight="SemiBold" />
+            <DockPanel Margin="0,4,0,0">
+                <Button x:Name="ClearTestButton" DockPanel.Dock="Right" Content="Clear" Padding="12,4" Margin="8,0,0,0"
+                        VerticalAlignment="Top" Click="OnClearTest" />
+                <TextBox x:Name="TestBox" Height="56" FontSize="16" TextWrapping="Wrap" AcceptsReturn="True"
+                         InputMethod.IsInputMethodEnabled="False"
+                         PreviewKeyDown="OnTestKeyDown" LostKeyboardFocus="OnTestFocusLost" />
+            </DockPanel>
+            <TextBlock x:Name="TestHint" Foreground="Gray" Margin="0,4,0,10"
+                       Text="Click here and type: the keys use the layout being edited, not the one Windows has. Right Alt acts as AltGr here." />
             <TextBlock x:Name="StatusText" TextWrapping="Wrap" />
             <TextBlock x:Name="WarningText" TextWrapping="Wrap" Foreground="#B52D33" Margin="0,6,0,0" />
-            <TextBlock Text="Read-only: this window shows the layout and changes nothing on this machine."
+            <Expander x:Name="ChangesExpander" Header="Changes from the layout read" Margin="0,8,0,0" IsEnabled="False">
+                <ListBox x:Name="ChangesList" MaxHeight="110" BorderThickness="0" />
+            </Expander>
+            <TextBlock Text="Click a key to assign it. Edits stay in this window: nothing is saved, installed or changed on this machine yet."
                        Foreground="Gray" Margin="0,6,0,0" />
         </StackPanel>
 
         <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left" VerticalAlignment="Top">
-            <local:KeyboardView x:Name="Keyboard" />
+            <local:KeyboardView x:Name="Keyboard" KeyClicked="OnKeyClicked" />
         </Viewbox>
     </DockPanel>
 </Window>
