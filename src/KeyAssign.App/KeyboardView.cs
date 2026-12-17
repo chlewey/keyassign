@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using KeyAssign.Core.Keyboard;
+using KeyAssign.Core.Keys;
 using KeyAssign.Core.Layouts;
 
 namespace KeyAssign.App;
@@ -21,10 +22,14 @@ public sealed class KeyboardView : Canvas
     private static readonly Brush Edge = new SolidColorBrush(Color.FromRgb(0xB8, 0xB8, 0xB2));
     private static readonly Brush Ink = new SolidColorBrush(Color.FromRgb(0x1F, 0x23, 0x28));
     private static readonly Brush Muted = new SolidColorBrush(Color.FromRgb(0x56, 0x5D, 0x66));
+    private static readonly Brush Hover = new SolidColorBrush(Color.FromRgb(0x2B, 0x6C, 0xB0));
+    private static readonly Brush Faint = new SolidColorBrush(Color.FromRgb(0xA3, 0xA8, 0xAE));
+    private static readonly Brush Changed = new SolidColorBrush(Color.FromRgb(0x1F, 0x5F, 0xA8));
     private static readonly Brush Dead = new SolidColorBrush(Color.FromRgb(0xB5, 0x2D, 0x33));
 
     private PhysicalShape _shape = PhysicalShape.Ansi;
     private Layout? _layout;
+    private char? _deadAccent;
 
     public PhysicalShape Shape
     {
@@ -45,6 +50,23 @@ public sealed class KeyboardView : Canvas
             Redraw();
         }
     }
+
+    /// <summary>
+    /// When set, the keys show what they type after this dead key (R3.3): the result in blue where
+    /// the table has one, the plain character in grey where it doesn't.
+    /// </summary>
+    public char? DeadAccent
+    {
+        get => _deadAccent;
+        set
+        {
+            _deadAccent = value;
+            Redraw();
+        }
+    }
+
+    /// <summary>Raised when a character key is clicked, with its scan code (R1.1).</summary>
+    public event EventHandler<ScanCode>? KeyClicked;
 
     /// <summary>Keys of the layout the current shape has no place for, listed by the window.</summary>
     public IReadOnlyList<KeyBinding> Unplaced { get; private set; } = Array.Empty<KeyBinding>();
@@ -78,6 +100,15 @@ public sealed class KeyboardView : Canvas
         };
         SetLeft(path, 0);
         SetTop(path, 0);
+        if (key.IsCharacterKey)
+        {
+            var code = key.Code;
+            path.Cursor = System.Windows.Input.Cursors.Hand;
+            path.MouseLeftButtonUp += (_, _) => KeyClicked?.Invoke(this, code);
+            path.MouseEnter += (_, _) => path.Stroke = Hover;
+            path.MouseLeave += (_, _) => path.Stroke = Edge;
+        }
+
         Children.Add(path);
 
         var main = key.Main;
@@ -91,10 +122,24 @@ public sealed class KeyboardView : Canvas
             return;
         }
 
-        AddText(KeyLegend.For(binding.Shift), main, 15, Colour(binding.Shift), HorizontalAlignment.Left, VerticalAlignment.Top);
-        AddText(KeyLegend.For(binding.Normal), main, 15, Colour(binding.Normal), HorizontalAlignment.Left, VerticalAlignment.Bottom);
-        AddText(KeyLegend.For(binding.AltGrShift), main, 12, Colour(binding.AltGrShift), HorizontalAlignment.Right, VerticalAlignment.Top);
-        AddText(KeyLegend.For(binding.AltGr), main, 12, Colour(binding.AltGr), HorizontalAlignment.Right, VerticalAlignment.Bottom);
+        AddLegend(binding.Shift, main, 15, HorizontalAlignment.Left, VerticalAlignment.Top);
+        AddLegend(binding.Normal, main, 15, HorizontalAlignment.Left, VerticalAlignment.Bottom);
+        AddLegend(binding.AltGrShift, main, 12, HorizontalAlignment.Right, VerticalAlignment.Top);
+        AddLegend(binding.AltGr, main, 12, HorizontalAlignment.Right, VerticalAlignment.Bottom);
+    }
+
+    private void AddLegend(KeyOutput output, KeyRect rect, double size, HorizontalAlignment h, VerticalAlignment v)
+    {
+        var table = _deadAccent is { } accent ? _layout?.FindDeadKey(accent) : null;
+        if (_deadAccent is not null && output.Kind == OutputKind.Text && output.Text.Length == 1)
+        {
+            var result = table?.Lookup(output.Text[0]);
+            AddText(KeyLegend.For(KeyOutput.Chars((result ?? output.Text[0]).ToString())), rect, size,
+                result is null ? Faint : Changed, h, v);
+            return;
+        }
+
+        AddText(KeyLegend.For(output), rect, size, _deadAccent is null ? Colour(output) : Faint, h, v);
     }
 
     private static Brush Colour(KeyOutput output) => KeyLegend.IsDead(output) ? Dead : Ink;
@@ -118,7 +163,7 @@ public sealed class KeyboardView : Canvas
             Padding = new Thickness(0),
             FontFamily = new FontFamily("Segoe UI, Segoe UI Symbol, Cambria Math, Nirmala UI, Leelawadee UI, Gadugi, Ebrima, Microsoft YaHei UI, Yu Gothic UI"),
         };
-        var holder = new Grid { Width = block.Width, Height = (rect.Height * Unit) - (2 * Gap) - 2 };
+        var holder = new Grid { IsHitTestVisible = false, Width = block.Width, Height = (rect.Height * Unit) - (2 * Gap) - 2 };
         block.VerticalAlignment = v;
         holder.Children.Add(block);
         SetLeft(holder, (rect.X * Unit) + Gap + 1);

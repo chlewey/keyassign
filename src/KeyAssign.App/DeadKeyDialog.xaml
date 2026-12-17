@@ -1,0 +1,65 @@
+<Window x:Class="KeyAssign.App.DeadKeyDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:KeyAssign.App"
+        Title="Dead key table" Height="760" Width="900" MinWidth="700"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <DockPanel Margin="18">
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <TextBlock x:Name="Heading" FontSize="15" FontWeight="SemiBold" />
+            <TextBlock Foreground="Gray" TextWrapping="Wrap" Margin="0,4,0,0"
+                       Text="The keys show what each one types after this dead key: blue where the table gives a result, grey where it doesn't (the key then types the accent and the character). Click a key to edit its variants." />
+        </StackPanel>
+
+        <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+            <TextBlock x:Name="SummaryText" Foreground="Gray" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+                <Button x:Name="UndoButton" Content="Undo" Width="84" Padding="0,5" Margin="0,0,6,0" Click="OnUndo" />
+                <Button x:Name="RedoButton" Content="Redo" Width="84" Padding="0,5" Margin="0,0,18,0" Click="OnRedo" />
+                <Button Content="Close" IsDefault="True" IsCancel="True" Width="84" Padding="0,5" />
+            </StackPanel>
+        </StackPanel>
+
+        <Border DockPanel.Dock="Bottom" BorderBrush="#D0D0CC" BorderThickness="0,1,0,0" Padding="0,10,0,0" Margin="0,8,0,0">
+            <StackPanel>
+                <TextBlock x:Name="SelectedText" FontWeight="SemiBold" Text="No key selected" />
+                <ItemsControl x:Name="VariantRows" Margin="0,6,0,0" />
+                <TextBlock x:Name="ErrorText" Foreground="#B52D33" TextWrapping="Wrap" Margin="0,4,0,0" MinHeight="18" />
+            </StackPanel>
+        </Border>
+
+        <Expander DockPanel.Dock="Bottom" Header="Fill the table with an alphabet (a layer)" Margin="0,8,0,0">
+            <StackPanel Margin="0,8,0,0">
+                <TextBlock Foreground="Gray" TextWrapping="Wrap"
+                           Text="A layer is a table that maps a whole alphabet: after this dead key, the next character comes out in another script, and the key after that is typed normally. Pick an alphabet or write your own pairs: the two lines must have the same number of characters (spaces are ignored)." />
+                <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="90" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Alphabet" VerticalAlignment="Center" />
+                    <ComboBox x:Name="PresetBox" Grid.Column="1" Margin="0,2" SelectionChanged="OnPresetChanged" />
+                    <TextBlock Text="Keys" Grid.Row="1" VerticalAlignment="Center" />
+                    <TextBox x:Name="BasesBox" Grid.Row="1" Grid.Column="1" Margin="0,2" Padding="4,3" FontSize="15" />
+                    <TextBlock Text="Types" Grid.Row="2" VerticalAlignment="Center" />
+                    <TextBox x:Name="ResultsBox" Grid.Row="2" Grid.Column="1" Margin="0,2" Padding="4,3" FontSize="15" />
+                </Grid>
+                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                    <CheckBox x:Name="CapitalsBox" Content="Add the capitals" IsChecked="True" VerticalAlignment="Center" Margin="0,0,18,0" />
+                    <CheckBox x:Name="OverwriteBox" Content="Replace entries already in the table" VerticalAlignment="Center" Margin="0,0,18,0" />
+                    <Button Content="Fill the table" Padding="14,4" Click="OnFillLayer" />
+                </StackPanel>
+                <TextBlock x:Name="LayerMessage" TextWrapping="Wrap" Margin="0,4,0,0" MinHeight="18" />
+            </StackPanel>
+        </Expander>
+
+        <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left" VerticalAlignment="Top">
+            <local:KeyboardView x:Name="Keyboard" KeyClicked="OnKeyClicked" />
+        </Viewbox>
+    </DockPanel>
+</Window>

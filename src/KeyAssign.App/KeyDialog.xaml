@@ -1,0 +1,28 @@
+<Window x:Class="KeyAssign.App.KeyDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Assign key" SizeToContent="Height" Width="560" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <StackPanel Margin="18">
+        <TextBlock x:Name="Heading" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,4" />
+        <TextBlock Foreground="Gray" TextWrapping="Wrap" Margin="0,0,0,12"
+                   Text="Type or paste the character, or write its code, such as U+00E1 (several codes separated by spaces make a ligature of up to 4 UTF-16 units). Leave it empty for no output." />
+        <Grid x:Name="LevelGrid">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="90" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+        </Grid>
+        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+            <TextBlock Text="Caps Lock:" VerticalAlignment="Center" Width="90" />
+            <ComboBox x:Name="CapsBox" Width="330" />
+        </StackPanel>
+        <TextBlock x:Name="CapsHint" Foreground="Gray" TextWrapping="Wrap" Margin="90,4,0,0" />
+        <TextBlock x:Name="ErrorText" Foreground="#B52D33" TextWrapping="Wrap" Margin="0,10,0,0" MinHeight="18" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button x:Name="OkButton" Content="OK" IsDefault="True" Width="84" Padding="0,5" Margin="0,0,8,0" Click="OnOk" />
+            <Button Content="Cancel" IsCancel="True" Width="84" Padding="0,5" />
+        </StackPanel>
+    </StackPanel>
+</Window>

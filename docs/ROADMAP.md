@@ -71,17 +71,37 @@ suggested shape and the keys a shape has no place for listed.
   loaded, with `Layout Text` as the fallback.
 - A layout that uses an IME (device id `0xE0xx`) is read as its base layout and the
   window warns that the input method's behaviour is not shown.
-- D5 is still open: keys where Caps Lock gives a third value are read as the nearest
-  behaviour and listed in the warning. The decision is needed before M4 edits such a
-  layout and before M5 writes it.
+- D5 is not in the MVP: keys where Caps Lock gives a third value are read as the nearest
+  behaviour and listed in the warning.
 
-### M4. Graphical editor
+### M4. Graphical editor (done)
 
 R1.1, R1.7, R1.8, R3.1–R3.4, R3.8.
 
 - Edit keys, levels and dead keys on screen, with a typing test area.
 - Undo and redo, and a diff against the starting layout.
 - Make Right Alt act as AltGr (R3.2).
+
+Done so far: the editing session in Core (`Layouts/Editing/`: `LayoutEditor` with undo
+and redo, `LayoutDiff`, the R3.8 warnings in `LayoutCheck`, and `OutputInput` for typed,
+pasted or `U+XXXX` values); a click on a key opens the key dialog (four levels, dead key
+tick, Caps Lock per key); the window has Undo, Redo, the diff list and the warnings; and
+the dead key table editor (R3.3): "Edit table…" in the key dialog opens a second keyboard
+that shows what every key types after the dead key and edits the variants of the key you
+click, each change one undoable step; and the typing test area (R1.7): a text box that
+types with the layout being edited (`TypingSimulator` in Core, driven by the key's scan
+code, Shift, AltGr, Caps Lock and a pending dead key), with Right Alt as AltGr inside it.
+Right Alt as AltGr (R3.2) needs no setting of its own: Windows treats Right Alt as AltGr
+when a layout has any AltGr output (`KLLF_ALTGR`, which the S1 builder already sets), so
+`Layout.UsesAltGr` is derived, the window says which it is, and an edit that changes it
+warns.
+Layers (R3.4): the dead key table editor has a "Fill the table with an alphabet" section
+(`LayerBuilder`): a ready-made alphabet (Cyrillic and Greek, phonetic) or the person's own
+pairs of keys and results, with capitals, keeping or replacing what the table already has,
+in one undoable step. A layer is one-shot; the sustained kind is R3.6 (S4).
+
+D5 is not in the MVP, by the owner's decision: keys whose Caps Lock gives a third value
+stay read as the nearest behaviour, with a warning, and the editor treats them so.
 
 ### M5. Build and install (MVP)
 
@@ -131,10 +151,11 @@ accessibility pass, and a landing page at `keyassign.ilecto.app`.
   against them?
 - **D3. Packaging:** unpackaged with an installer, as planned for Extension
   Icons, or MSIX? Installing layout DLLs needs administrator rights either way.
-- **D5. Caps Lock with a third value (from S2):** 24 shipped layouts give Caps
+- **D5. Caps Lock with a third value (from S2). Not in the MVP, by the owner's decision:** 24 shipped layouts give Caps
   Lock a result that is neither the Normal nor the Shift one (Czech's `ě` / `2` /
   `Ě`). Extend `CapsBehavior` with an explicit Caps Lock output (as Windows does
   with `SGCAPS`), or read those keys with a warning and write them as the nearest
-  behaviour? Decide before M3 shows such layouts and before M5 writes them.
+  behaviour? Until decided, such keys are read as the nearest behaviour and warned about,
+  and M5 writes that approximation.
 - **D4. Default sustain key:** which key locks a layer by default, such as
   AltGr+Space or pressing the dead key twice?

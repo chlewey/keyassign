@@ -61,6 +61,14 @@ public sealed class Layout : IEquatable<Layout>
         DeadKeys = deadList;
     }
 
+    /// <summary>
+    /// True when some key types something at an AltGr level. Windows then treats Right Alt as AltGr
+    /// (Ctrl+Alt) for this layout (<c>KLLF_ALTGR</c>); with none, Right Alt stays a plain Alt. So making
+    /// Right Alt act as AltGr in a layout that lacks it, such as US English, is just giving some key an
+    /// AltGr output (R3.2): no separate setting exists to forget.
+    /// </summary>
+    public bool UsesAltGr => Keys.Any(k => k.AltGr.Kind != OutputKind.None || k.AltGrShift.Kind != OutputKind.None);
+
     public KeyBinding? FindKey(ScanCode code) => Keys.FirstOrDefault(k => k.Code == code);
 
     public DeadKey? FindDeadKey(char accent) => DeadKeys.FirstOrDefault(d => d.Accent == accent);

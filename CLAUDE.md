@@ -22,12 +22,13 @@ Rules shared by all Interlecto projects (branches, deployment, visual identity, 
 
 ## Layout
 
-- `src/KeyAssign.App/` — WPF app. One read-only window: reads the layout in use and
-  draws it on an ANSI or ISO keyboard (M3). It changes nothing on the machine.
+- `src/KeyAssign.App/` — WPF app. One window: reads the layout in use, draws it on an ANSI
+  or ISO keyboard (M3) and edits it in memory through a key dialog (M4). It saves and
+  changes nothing on the machine.
 - `src/KeyAssign.Core/` — logic without UI. `Keys/ScancodeMap.cs` encodes and
   decodes the `Scancode Map` registry value; it doesn't touch the registry.
   `Layouts/` is the layout model and its text format (`Layouts/Format/`, spec in
-  `docs/FORMAT.md`). `Layouts/Reading/` probes a loaded layout through
+  `docs/FORMAT.md`). `Layouts/Editing/` is the editing session (undo, diff, R3.8 warnings, layers, typing simulator). `Layouts/Reading/` probes a loaded layout through
   `Keyboard/IKeyboardApi` (real: `Win32KeyboardApi`, tests: a fake); `Keyboard/LayoutHandle` and
   `RegistryLayoutCatalog` give the name Windows shows; `Keyboard/` also
   has the ANSI and ISO outlines. Tests never use the real API (R7.4).
