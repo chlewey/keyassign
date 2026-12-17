@@ -21,9 +21,12 @@ public sealed class ProbeReport
     /// <summary>Keys where Caps Lock gives a value that is neither Normal nor Shift (decision D5).</summary>
     public int UnrepresentableCaps { get; internal set; }
 
+    /// <summary>The layout types through an input method (IME), so its tables are only the base layout.</summary>
+    public bool UsesIme { get; internal set; }
+
     public List<string> Notes { get; } = new();
 
-    public bool IsLossless => ChainedDead + ForeignDeadResults + UnrepresentableCaps + TruncatedOutputs == 0;
+    public bool IsLossless => ChainedDead + ForeignDeadResults + UnrepresentableCaps + TruncatedOutputs == 0 && !UsesIme;
 }
 
 public sealed record ProbeResult(Layout Layout, ProbeReport Report);
@@ -154,6 +157,12 @@ public sealed class LayoutProber
 
     public ProbeResult Read(string name)
     {
+        if (LayoutHandle.IsIme(_layout))
+        {
+            _report.UsesIme = true;
+            _report.Notes.Add("this layout types through an input method (IME); only its base keys are shown");
+        }
+
         var keys = new List<KeyBinding>();
         var typeable = new List<(ushort Scan, Level Level, char Char)>();
         var accents = new Dictionary<char, (ushort Scan, Level Level)>();
